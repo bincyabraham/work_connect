@@ -126,8 +126,8 @@
             <label class="form-label">Your Rating</label>
             <div class="d-flex gap-2">
               {% for i in [1,2,3,4,5] %}
-              <input type="radio" class="btn-check" name="rating" id="star{{ i }}" value="{{ i }}" required>
-              <label class="btn btn-outline-primary" for="star{{ i }}">{{ i }}★</label>
+              <input type="radio" class="btn-check" name="rating" id="sstar{{ i }}" value="{{ i }}" required>
+              <label class="btn btn-outline-primary" for="sstar{{ i }}">{{ i }}★</label>
               {% endfor %}
             </div>
           </div>
