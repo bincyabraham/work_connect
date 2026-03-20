@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Job Seeker Dashboard — WorkConnect{% endblock %}
+
+{% block extra_css %}
+<style>
+  .dash-header {
+    background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(108,99,255,0.03));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .metric-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    text-align: center;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dash-header fade-up">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+      <div>
+        <div class="section-label">Job Seeker Dashboard</div>
+        <h2 style="font-weight:800;letter-spacing:-0.5px;margin:0;">{{ user.name }}</h2>
+        <p style="color:var(--muted);margin:0.25rem 0 0;">
+          <i class="bi bi-tools me-1"></i>{{ user.skills or 'No skills listed' }} &bull;
+          <i class="bi bi-clock me-1"></i>{{ user.experience or 'No experience listed' }}
+        </p>
+      </div>
+      <a href="{{ url_for('job_list') }}" class="btn btn-primary">
+        <i class="bi bi-search me-2"></i>Browse Jobs
+      </a>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="row g-3 mb-4">
+    <div class="col-4">
+      <div class="metric-card">
+        <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent);">{{ my_apps|length }}</div>
+        <div style="color:var(--muted);font-size:0.82rem;margin-top:0.25rem;">Applied</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="metric-card">
+        <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent3);">{{ my_apps|selectattr('status','eq','Selected')|list|length }}</div>
+        <div style="color:var(--muted);font-size:0.82rem;margin-top:0.25rem;">Selected</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="metric-card">
+        <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent2);">{{ jobs|length }}</div>
+        <div style="color:var(--muted);font-size:0.82rem;margin-top:0.25rem;">Available Jobs</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Available Jobs -->
+    <div class="col-lg-7">
+      <h5 style="font-weight:700;margin-bottom:1rem;"><i class="bi bi-briefcase me-2" style="color:var(--accent);"></i>Available Jobs</h5>
+      {% if jobs %}
+        {% for job in jobs[:8] %}
+        <div class="wc-card mb-3">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <div style="font-weight:700;">{{ job.title }}</div>
+              <div style="color:var(--muted);font-size:0.82rem;">{{ job.company_name }} &bull; {{ job.location or 'Remote' }}</div>
+            </div>
+            {% if job.id in applied_ids %}
+              <span class="badge-pill"><i class="bi bi-check me-1"></i>Applied</span>
+            {% else %}
+              <form method="POST" action="{{ url_for('apply_job', job_id=job.id) }}">
+                <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+              </form>
+            {% endif %}
+          </div>
+          <div class="d-flex gap-2 flex-wrap mb-2">
+            {% for skill in job.skills.split(',') %}
+              <span class="badge-pill">{{ skill.strip() }}</span>
+            {% endfor %}
+          </div>
+          <div style="color:var(--accent3);font-size:0.85rem;font-weight:600;">
+            <i class="bi bi-currency-rupee"></i>{{ job.salary }}
+          </div>
+        </div>
+        {% endfor %}
+        <a href="{{ url_for('job_list') }}" style="color:var(--accent);font-size:0.88rem;">View all jobs →</a>
+      {% else %}
+        <div class="wc-card text-center" style="color:var(--muted);padding:2rem;">No jobs available yet.</div>
+      {% endif %}
+    </div>
+
+    <!-- My Applications -->
+    <div class="col-lg-5">
+      <h5 style="font-weight:700;margin-bottom:1rem;"><i class="bi bi-file-earmark-text me-2" style="color:#63b3ff;"></i>My Applications</h5>
+      {% if my_apps %}
+        {% for app in my_apps %}
+          <div class="wc-card mb-3">
+            <div style="font-weight:600;font-size:0.9rem;">Application #{{ app.id }}</div>
+            <div style="color:var(--muted);font-size:0.8rem;">{{ app.applied_at }}</div>
+            <div class="mt-2">
+              {% if app.status == 'Selected' %}
+                <span class="badge-green"><i class="bi bi-trophy me-1"></i>Selected!</span>
+              {% else %}
+                <span style="color:var(--muted);font-size:0.82rem;">Status: {{ app.status }}</span>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="wc-card text-center" style="color:var(--muted);padding:2rem;">
+          <i class="bi bi-send" style="font-size:2rem;display:block;margin-bottom:0.5rem;"></i>
+          No applications yet. Start applying!
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

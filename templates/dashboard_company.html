@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Company Dashboard — WorkConnect{% endblock %}
+
+{% block extra_css %}
+<style>
+  .dash-header {
+    background: linear-gradient(135deg, rgba(99,179,255,0.08), rgba(108,99,255,0.06));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .metric-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .metric-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .applicant-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    transition: all 0.2s;
+  }
+
+  .applicant-row:hover { border-color: rgba(108,99,255,0.25); }
+
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <!-- Header -->
+  <div class="dash-header fade-up">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <div class="section-label">Company Dashboard</div>
+        <h2 style="font-weight:800;letter-spacing:-0.5px;margin:0;">{{ user.company_name or user.name }}</h2>
+        <p style="color:var(--muted);margin:0.25rem 0 0;">{{ user.location or 'No location set' }} &bull; {{ user.description or 'No description' }}</p>
+      </div>
+      <a href="{{ url_for('post_job') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-2"></i>Post New Job
+      </a>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="row g-3 mb-4 fade-up">
+    <div class="col-4">
+      <div class="metric-card">
+        <div class="metric-value" style="color:var(--accent);">{{ jobs|length }}</div>
+        <div style="color:var(--muted);font-size:0.82rem;margin-top:0.25rem;">Jobs Posted</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="metric-card">
+        <div class="metric-value" style="color:#63b3ff;">{{ applicants|length }}</div>
+        <div style="color:var(--muted);font-size:0.82rem;margin-top:0.25rem;">Applicants</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="metric-card">
+        <div class="metric-value" style="color:var(--accent3);">{{ applicants|selectattr('status','eq','Selected')|list|length }}</div>
+        <div style="color:var(--muted);font-size:0.82rem;margin-top:0.25rem;">Selected</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Posted Jobs -->
+    <div class="col-lg-6">
+      <h5 style="font-weight:700;margin-bottom:1rem;"><i class="bi bi-briefcase me-2" style="color:var(--accent);"></i>Your Job Posts</h5>
+      {% if jobs %}
+        {% for job in jobs %}
+        <div class="wc-card mb-3">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <div style="font-weight:700;">{{ job.title }}</div>
+              <div style="color:var(--muted);font-size:0.82rem;">{{ job.location or 'Remote' }} &bull; {{ job.posted_at }}</div>
+            </div>
+            <span class="badge-green">Active</span>
+          </div>
+          <div class="d-flex gap-2 flex-wrap mb-2">
+            {% for skill in job.skills.split(',') %}
+              <span class="badge-pill">{{ skill.strip() }}</span>
+            {% endfor %}
+          </div>
+          <div style="color:var(--accent3);font-size:0.85rem;font-weight:600;">
+            <i class="bi bi-currency-rupee"></i>{{ job.salary }}
+          </div>
+          {% set job_apps = applicants|selectattr('job_id','eq',job.id)|list %}
+          <div style="color:var(--muted);font-size:0.82rem;margin-top:0.5rem;">
+            {{ job_apps|length }} applicant(s)
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="wc-card text-center" style="color:var(--muted);padding:2rem;">
+          <i class="bi bi-briefcase" style="font-size:2rem;display:block;margin-bottom:0.5rem;"></i>
+          No jobs posted yet.<br>
+          <a href="{{ url_for('post_job') }}" style="color:var(--accent);">Post your first job</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Applicants -->
+    <div class="col-lg-6">
+      <h5 style="font-weight:700;margin-bottom:1rem;"><i class="bi bi-people me-2" style="color:#63b3ff;"></i>Applicants</h5>
+      {% if applicants %}
+        {% for app in applicants %}
+          {% set applicant_user = all_users.get(app.applicant_id) %}
+          <div class="applicant-row">
+            <div class="avatar">{{ app.applicant_name[0] }}</div>
+            <div class="flex-grow-1">
+              <div style="font-weight:600;font-size:0.9rem;">{{ app.applicant_name }}</div>
+              <div style="color:var(--muted);font-size:0.8rem;">
+                Applied {{ app.applied_at }}
+                {% if applicant_user %}
+                  &bull; {{ applicant_user.skills or 'No skills listed' }}
+                {% endif %}
+              </div>
+            </div>
+            {% if app.status == 'Selected' %}
+              <span class="badge-green"><i class="bi bi-check-circle me-1"></i>Selected</span>
+            {% else %}
+              <a href="{{ url_for('select_applicant', app_id=app.id) }}" class="btn btn-success btn-sm">
+                Select
+              </a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="wc-card text-center" style="color:var(--muted);padding:2rem;">
+          <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:0.5rem;"></i>
+          No applicants yet.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

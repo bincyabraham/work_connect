@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Register — WorkConnect{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrap {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+  }
+
+  .auth-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .role-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .role-btn:hover { border-color: var(--accent); color: var(--text); }
+  .role-btn.active {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.1);
+    color: var(--text);
+  }
+
+  .role-btn i { font-size: 1.4rem; display: block; margin-bottom: 0.4rem; }
+
+  .extra-fields { display: none; }
+  .extra-fields.visible { display: block; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card fade-up">
+    <div class="text-center mb-4">
+      <h2 style="font-weight:800;letter-spacing:-0.5px;">Create your account</h2>
+      <p style="color:var(--muted);font-size:0.9rem;">Join WorkConnect — it's free</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+      <!-- Step 1: Basic Info -->
+      <div class="mb-3">
+        <label class="form-label">Full Name</label>
+        <input type="text" name="name" class="form-control" placeholder="Your full name" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Create a password" required minlength="6">
+      </div>
+
+      <!-- Role selection -->
+      <div class="mb-4">
+        <label class="form-label">I am a...</label>
+        <input type="hidden" name="role" id="roleInput" required>
+        <div class="row g-2">
+          <div class="col-6 col-md-3">
+            <div class="role-btn" onclick="selectRole('worker_job', this)">
+              <i class="bi bi-person-badge" style="color:var(--accent);"></i>
+              Job Seeker
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="role-btn" onclick="selectRole('worker_service', this)">
+              <i class="bi bi-tools" style="color:var(--accent3);"></i>
+              Service Worker
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="role-btn" onclick="selectRole('company', this)">
+              <i class="bi bi-building" style="color:#63b3ff;"></i>
+              Company
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="role-btn" onclick="selectRole('customer', this)">
+              <i class="bi bi-person-hearts" style="color:var(--accent2);"></i>
+              Customer
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job Seeker fields -->
+      <div id="fields-worker_job" class="extra-fields">
+        <hr class="mb-4">
+        <div class="mb-3">
+          <label class="form-label">Skills (comma-separated)</label>
+          <input type="text" name="skills" class="form-control" placeholder="e.g. Python, MySQL, HTML">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Years of Experience</label>
+          <input type="text" name="experience" class="form-control" placeholder="e.g. 2 years">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Upload Resume (PDF)</label>
+          <input type="file" name="resume" class="form-control" accept=".pdf,.doc,.docx">
+        </div>
+      </div>
+
+      <!-- Service Worker fields -->
+      <div id="fields-worker_service" class="extra-fields">
+        <hr class="mb-4">
+        <div class="mb-3">
+          <label class="form-label">Service Type</label>
+          <select name="service_type" class="form-select">
+            <option value="">Select service...</option>
+            <option>Plumber</option>
+            <option>Electrician</option>
+            <option>Carpenter</option>
+            <option>Painter</option>
+            <option>Cleaner</option>
+            <option>HVAC Technician</option>
+            <option>Mason</option>
+            <option>Welder</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Years of Experience</label>
+          <input type="text" name="experience" class="form-control" placeholder="e.g. 5 years">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Price (per hour / per job)</label>
+          <input type="text" name="price" class="form-control" placeholder="e.g. ₹500/hr">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Phone Number</label>
+          <input type="text" name="phone" class="form-control" placeholder="+91 XXXXXXXXXX">
+        </div>
+      </div>
+
+      <!-- Company fields -->
+      <div id="fields-company" class="extra-fields">
+        <hr class="mb-4">
+        <div class="mb-3">
+          <label class="form-label">Company Name</label>
+          <input type="text" name="company_name" class="form-control" placeholder="Your company name">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Location</label>
+          <input type="text" name="location" class="form-control" placeholder="City, State">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">About the Company</label>
+          <textarea name="description" class="form-control" rows="3" placeholder="Brief description..."></textarea>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 mt-2" id="submitBtn" disabled>
+        Create Account <i class="bi bi-arrow-right ms-1"></i>
+      </button>
+
+      <p class="text-center mt-3" style="color:var(--muted);font-size:0.87rem;">
+        Already have an account? <a href="{{ url_for('login') }}" style="color:var(--accent);">Login</a>
+      </p>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectRole(role, el) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('roleInput').value = role;
+  document.getElementById('submitBtn').disabled = false;
+
+  document.querySelectorAll('.extra-fields').forEach(f => f.classList.remove('visible'));
+  const target = document.getElementById('fields-' + role);
+  if (target) target.classList.add('visible');
+}
+
+// Pre-select from URL param
+const urlRole = new URLSearchParams(window.location.search).get('role');
+if (urlRole) {
+  const btn = document.querySelector(`.role-btn[onclick*="${urlRole}"]`);
+  if (btn) selectRole(urlRole, btn);
+}
+</script>
+{% endblock %}

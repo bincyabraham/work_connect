@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}WorkConnect{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=satoshi@300,400,500,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --primary: #0A0A0F;
+      --surface: #111118;
+      --card: #16161F;
+      --card-hover: #1C1C28;
+      --border: rgba(255,255,255,0.07);
+      --accent: #6C63FF;
+      --accent2: #FF6584;
+      --accent3: #43E97B;
+      --text: #F0EFF8;
+      --muted: #8885A0;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Satoshi', sans-serif;
+      background: var(--primary);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    h1,h2,h3,h4,h5,h6 { font-family: 'Clash Display', sans-serif; }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar-brand {
+      font-family: 'Clash Display', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: var(--text) !important;
+      letter-spacing: -0.5px;
+    }
+
+    .navbar-brand span {
+      color: var(--accent);
+    }
+
+    .nav-link {
+      color: var(--muted) !important;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+      padding: 0.5rem 1rem !important;
+    }
+
+    .nav-link:hover { color: var(--text) !important; }
+
+    .btn-nav-primary {
+      background: var(--accent);
+      color: #fff !important;
+      border-radius: 50px;
+      padding: 0.45rem 1.2rem !important;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .btn-nav-primary:hover {
+      background: #7c75ff;
+      transform: translateY(-1px);
+    }
+
+    /* ── Cards ── */
+    .wc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      transition: all 0.25s;
+    }
+
+    .wc-card:hover {
+      background: var(--card-hover);
+      border-color: rgba(108,99,255,0.25);
+      transform: translateY(-2px);
+    }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      border-radius: 50px;
+      font-weight: 600;
+      padding: 0.65rem 1.8rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #7c75ff;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(108,99,255,0.3);
+    }
+
+    .btn-outline-primary {
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50px;
+      font-weight: 600;
+      padding: 0.6rem 1.6rem;
+      background: transparent;
+      transition: all 0.2s;
+    }
+
+    .btn-outline-primary:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--accent2);
+      border: none;
+      border-radius: 50px;
+    }
+
+    .btn-success {
+      background: var(--accent3);
+      border: none;
+      border-radius: 50px;
+      color: #0A0A0F;
+    }
+
+    /* ── Forms ── */
+    .form-control, .form-select {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .form-control:focus, .form-select:focus {
+      background: rgba(255,255,255,0.08);
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+    }
+
+    .form-control::placeholder { color: var(--muted); }
+    .form-label { color: var(--muted); font-size: 0.85rem; font-weight: 500; margin-bottom: 0.4rem; }
+
+    /* ── Badges ── */
+    .badge-pill {
+      background: rgba(108,99,255,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(108,99,255,0.25);
+      border-radius: 50px;
+      padding: 0.3rem 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-green {
+      background: rgba(67,233,123,0.12);
+      color: var(--accent3);
+      border: 1px solid rgba(67,233,123,0.2);
+      border-radius: 50px;
+      padding: 0.3rem 0.8rem;
+      font-size: 0.78rem;
+    }
+
+    .badge-red {
+      background: rgba(255,101,132,0.12);
+      color: var(--accent2);
+      border: 1px solid rgba(255,101,132,0.2);
+      border-radius: 50px;
+      padding: 0.3rem 0.8rem;
+      font-size: 0.78rem;
+    }
+
+    /* ── Flash Messages ── */
+    .alert {
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .alert-success { background: rgba(67,233,123,0.1); color: var(--accent3); border-color: rgba(67,233,123,0.2); }
+    .alert-danger  { background: rgba(255,101,132,0.1); color: var(--accent2); border-color: rgba(255,101,132,0.2); }
+    .alert-warning { background: rgba(255,193,7,0.1);  color: #ffc107; border-color: rgba(255,193,7,0.2); }
+    .alert-info    { background: rgba(108,99,255,0.1); color: var(--accent); border-color: rgba(108,99,255,0.2); }
+
+    /* ── Stars ── */
+    .stars { color: #FFD700; font-size: 0.9rem; }
+
+    /* ── Page wrapper ── */
+    .page-content { min-height: calc(100vh - 200px); padding: 2.5rem 0; position: relative; z-index: 1; }
+
+    /* ── Section titles ── */
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── Glow effects ── */
+    .glow-accent { box-shadow: 0 0 40px rgba(108,99,255,0.15); }
+
+    /* ── Divider ── */
+    hr { border-color: var(--border); opacity: 1; }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--primary); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-up { animation: fadeUp 0.5s ease forwards; }
+
+    .navbar-toggler { border-color: var(--border); }
+    .navbar-toggler-icon { filter: invert(1); }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('index') }}">Work<span>Connect</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto ms-4 gap-1">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('job_list') }}"><i class="bi bi-briefcase me-1"></i>Jobs</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('service_list') }}"><i class="bi bi-tools me-1"></i>Services</a></li>
+      </ul>
+      <ul class="navbar-nav gap-2 align-items-center">
+        {% if user %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="bi bi-grid me-1"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('profile') }}"><i class="bi bi-person-circle me-1"></i>{{ user.name }}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}" style="color:var(--accent2) !important;"><i class="bi bi-box-arrow-right me-1"></i>Logout</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Login</a></li>
+          <li class="nav-item"><a class="nav-link btn-nav-primary" href="{{ url_for('register') }}">Get Started</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Flash Messages -->
+<div class="container mt-3" style="position:relative;z-index:1;">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" style="filter:invert(1);"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<!-- Page Content -->
+<div class="page-content">
+  {% block content %}{% endblock %}
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="mb-2">
+      <strong style="font-family:'Syne',sans-serif; color:var(--text);">Work<span style="color:var(--accent);">Connect</span></strong>
+    </div>
+    <p>Connecting talent with opportunity &mdash; &copy; 2024 WorkConnect</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

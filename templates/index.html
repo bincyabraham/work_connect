@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+{% block title %}WorkConnect — Jobs & Services{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero {
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(108,99,255,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -150px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(255,101,132,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.25);
+    border-radius: 50px;
+    padding: 0.4rem 1rem;
+    font-size: 0.8rem;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  .stat-box {
+    text-align: center;
+    padding: 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+
+  .role-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem 1.75rem;
+    text-decoration: none;
+    color: var(--text);
+    display: block;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .role-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .role-card:hover {
+    color: var(--text);
+    transform: translateY(-4px);
+    border-color: rgba(108,99,255,0.3);
+  }
+
+  .role-card:hover::before { opacity: 1; }
+
+  .role-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .icon-purple { background: rgba(108,99,255,0.15); color: var(--accent); }
+  .icon-green  { background: rgba(67,233,123,0.12); color: var(--accent3); }
+  .icon-red    { background: rgba(255,101,132,0.12); color: var(--accent2); }
+  .icon-blue   { background: rgba(99,179,255,0.12); color: #63b3ff; }
+
+  .how-step {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.3);
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .feature-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 0.5rem 1rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+  <div class="container" style="position:relative;z-index:2;">
+    <div class="row align-items-center">
+      <div class="col-lg-7 fade-up">
+        <div class="hero-tag">
+          <i class="bi bi-lightning-charge-fill"></i>
+          Connecting Talent &amp; Opportunity
+        </div>
+        <h1>
+          Find Work.<br>
+          <span class="highlight">Hire Skills.</span><br>
+          Grow Together.
+        </h1>
+        <p class="hero-sub">
+          WorkConnect is a unified platform for job seekers, service workers, companies, and customers — everything in one place.
+        </p>
+        <div class="d-flex gap-3 flex-wrap mb-4">
+          <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+            Get Started Free <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+          <a href="{{ url_for('job_list') }}" class="btn btn-outline-primary btn-lg">
+            Browse Jobs
+          </a>
+        </div>
+        <div class="d-flex gap-3 flex-wrap">
+          <div class="feature-pill"><i class="bi bi-check-circle-fill" style="color:var(--accent3);"></i> Free to join</div>
+          <div class="feature-pill"><i class="bi bi-shield-check-fill" style="color:var(--accent);"></i> Verified profiles</div>
+          <div class="feature-pill"><i class="bi bi-star-fill" style="color:#FFD700;"></i> Rating system</div>
+        </div>
+      </div>
+
+      <div class="col-lg-5 mt-5 mt-lg-0">
+        <div class="row g-3">
+          <div class="col-4"><div class="stat-box"><div class="stat-number">{{ total_jobs }}</div><div class="stat-label">Jobs Posted</div></div></div>
+          <div class="col-4"><div class="stat-box"><div class="stat-number" style="color:var(--accent3);">{{ total_services }}</div><div class="stat-label">Services</div></div></div>
+          <div class="col-4"><div class="stat-box"><div class="stat-number" style="color:var(--accent2);">{{ total_users }}</div><div class="stat-label">Members</div></div></div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Who It's For -->
+<section class="py-6" style="padding: 5rem 0; background: rgba(255,255,255,0.015);">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label">Who It's For</div>
+      <h2 style="font-size:2.2rem;font-weight:800;letter-spacing:-1px;">One platform, every role</h2>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <a href="{{ url_for('register') }}?role=worker_job" class="role-card">
+          <div class="role-icon icon-purple"><i class="bi bi-person-badge-fill"></i></div>
+          <h5 style="font-weight:700;margin-bottom:0.5rem;">Job Seeker</h5>
+          <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;">Upload your resume, browse openings, and apply to companies — all in one click.</p>
+          <div class="mt-3" style="color:var(--accent);font-size:0.82rem;font-weight:600;">Start applying <i class="bi bi-arrow-right"></i></div>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <a href="{{ url_for('register') }}?role=worker_service" class="role-card">
+          <div class="role-icon icon-green"><i class="bi bi-tools"></i></div>
+          <h5 style="font-weight:700;margin-bottom:0.5rem;">Service Worker</h5>
+          <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;">List your services (plumber, electrician, etc.), set your price, and get discovered.</p>
+          <div class="mt-3" style="color:var(--accent3);font-size:0.82rem;font-weight:600;">Offer services <i class="bi bi-arrow-right"></i></div>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <a href="{{ url_for('register') }}?role=company" class="role-card">
+          <div class="role-icon icon-blue"><i class="bi bi-building"></i></div>
+          <h5 style="font-weight:700;margin-bottom:0.5rem;">Company</h5>
+          <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;">Post jobs, review applicants, and build your team with the right people.</p>
+          <div class="mt-3" style="color:#63b3ff;font-size:0.82rem;font-weight:600;">Post a job <i class="bi bi-arrow-right"></i></div>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <a href="{{ url_for('register') }}?role=customer" class="role-card">
+          <div class="role-icon icon-red"><i class="bi bi-person-hearts"></i></div>
+          <h5 style="font-weight:700;margin-bottom:0.5rem;">Customer</h5>
+          <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;">Find trusted service workers near you, check ratings, and book in seconds.</p>
+          <div class="mt-3" style="color:var(--accent2);font-size:0.82rem;font-weight:600;">Find services <i class="bi bi-arrow-right"></i></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section style="padding: 5rem 0;">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-5 mb-5 mb-lg-0">
+        <div class="section-label">How It Works</div>
+        <h2 style="font-size:2rem;font-weight:800;letter-spacing:-1px;margin-bottom:1rem;">Simple steps to<br>get connected</h2>
+        <p style="color:var(--muted);line-height:1.7;">WorkConnect streamlines hiring and service discovery into a seamless, intuitive experience.</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="d-flex flex-column gap-4">
+          <div class="how-step">
+            <div class="step-num">1</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:0.25rem;">Create your account</div>
+              <div style="color:var(--muted);font-size:0.88rem;">Sign up and choose your role — job seeker, service worker, company, or customer.</div>
+            </div>
+          </div>
+          <div class="how-step">
+            <div class="step-num">2</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:0.25rem;">Build your profile</div>
+              <div style="color:var(--muted);font-size:0.88rem;">Add your skills, experience, and relevant details to stand out.</div>
+            </div>
+          </div>
+          <div class="how-step">
+            <div class="step-num">3</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:0.25rem;">Connect & collaborate</div>
+              <div style="color:var(--muted);font-size:0.88rem;">Apply for jobs, hire talent, book services, or get booked — the circle is complete.</div>
+            </div>
+          </div>
+          <div class="how-step">
+            <div class="step-num">4</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:0.25rem;">Rate & grow</div>
+              <div style="color:var(--muted);font-size:0.88rem;">Leave feedback, build reputation, and keep improving together.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Banner -->
+<section style="padding: 4rem 0;">
+  <div class="container">
+    <div class="wc-card text-center glow-accent" style="background: linear-gradient(135deg, rgba(108,99,255,0.12), rgba(255,101,132,0.08)); padding: 4rem 2rem;">
+      <h2 style="font-size:2.5rem;font-weight:800;letter-spacing:-1px;margin-bottom:1rem;">Ready to get started?</h2>
+      <p style="color:var(--muted);margin-bottom:2rem;font-size:1.05rem;">Join hundreds of professionals already on WorkConnect.</p>
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-5">
+        Create Free Account <i class="bi bi-arrow-right ms-2"></i>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

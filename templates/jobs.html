@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Browse Jobs — WorkConnect{% endblock %}
+
+{% block extra_css %}
+<style>
+  .search-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  .job-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-bottom: 1rem;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .job-card:hover {
+    border-color: rgba(108,99,255,0.3);
+    transform: translateX(4px);
+  }
+
+  .job-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .job-card:hover::before { opacity: 1; }
+
+  .company-logo {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(255,101,132,0.1));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4 fade-up">
+    <div>
+      <div class="section-label">Opportunities</div>
+      <h2 style="font-weight:800;letter-spacing:-0.5px;margin:0;">Browse Jobs</h2>
+    </div>
+    {% if user and user.role == 'company' %}
+      <a href="{{ url_for('post_job') }}" class="btn btn-primary"><i class="bi bi-plus me-2"></i>Post Job</a>
+    {% endif %}
+  </div>
+
+  <!-- Search -->
+  <form method="GET" class="search-bar fade-up">
+    <i class="bi bi-search" style="color:var(--muted);flex-shrink:0;"></i>
+    <input type="text" name="q" class="form-control" style="border:none;background:transparent;padding:0;" placeholder="Search by title or skill..." value="{{ query }}">
+    <button type="submit" class="btn btn-primary btn-sm px-4">Search</button>
+  </form>
+
+  <!-- Jobs -->
+  {% if jobs %}
+    <p style="color:var(--muted);font-size:0.87rem;margin-bottom:1rem;">{{ jobs|length }} job(s) found</p>
+    {% for job in jobs %}
+    <div class="job-card fade-up">
+      <div class="d-flex gap-3 align-items-start">
+        <div class="company-logo">{{ job.company_name[0] }}</div>
+        <div class="flex-grow-1">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div>
+              <h5 style="font-weight:700;margin:0;">{{ job.title }}</h5>
+              <div style="color:var(--muted);font-size:0.85rem;margin-top:0.2rem;">
+                {{ job.company_name }} &bull; {{ job.location or 'Remote' }} &bull; {{ job.posted_at }}
+              </div>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+              <span class="badge-green"><i class="bi bi-currency-rupee"></i>{{ job.salary }}</span>
+              {% if user and user.role == 'worker_job' %}
+                <form method="POST" action="{{ url_for('apply_job', job_id=job.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-primary btn-sm">Apply Now</button>
+                </form>
+              {% elif not user %}
+                <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-sm">Login to Apply</a>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if job.description %}
+          <p style="color:var(--muted);font-size:0.87rem;margin-top:0.75rem;margin-bottom:0.75rem;line-height:1.6;">{{ job.description }}</p>
+          {% endif %}
+
+          <div class="d-flex gap-2 flex-wrap mt-2">
+            {% for skill in job.skills.split(',') %}
+              <span class="badge-pill">{{ skill.strip() }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="wc-card text-center" style="padding:4rem;color:var(--muted);">
+      <i class="bi bi-briefcase" style="font-size:3rem;display:block;margin-bottom:1rem;"></i>
+      <h5>No jobs found</h5>
+      <p>{% if query %}Try a different search term.{% else %}No jobs posted yet.{% endif %}</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+l
